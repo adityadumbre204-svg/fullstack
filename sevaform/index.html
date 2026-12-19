@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<!--
+  Case Study No. 10 - SEVAFORM
+  NGO Volunteer Registration Form with HTML5 Validation
+  HTML, CSS and a small script for displaying submitted values. Validation uses
+  the browser's built-in constraint validation: type, required, pattern, min,
+  max, maxlength.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SEVAFORM - Volunteer Registration</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>SEVAFORM</h1>
+      <p>Register to teach at our weekend literacy classes. Fields marked * are required.</p>
+    </header>
+
+    <!-- GET method keeps the submitted values visible in the URL (Task 4). -->
+    <form action="index.html" method="get">
+
+      <!-- Fieldset 1: personal details -->
+      <fieldset>
+        <legend>Personal details</legend>
+
+        <div class="field">
+          <label for="fullname">Full name *</label>
+          <!-- type=text: free text. required + minlength/maxlength bound the length.
+               pattern allows letters, spaces, dots, apostrophes, hyphens only. -->
+          <input type="text" id="fullname" name="fullname" required
+                 minlength="2" maxlength="60"
+                 pattern="[A-Za-z][A-Za-z .'\-]{1,59}"
+                 title="Letters, spaces, dots, apostrophes and hyphens only (2-60 characters)"
+                 autocomplete="name" placeholder="Asha Verma">
+        </div>
+
+        <div class="field">
+          <label for="email">Email address *</label>
+          <!-- type=email: browser checks the user@domain shape -->
+          <input type="email" id="email" name="email" required maxlength="80"
+                 autocomplete="email" placeholder="asha@example.com">
+        </div>
+
+        <div class="field">
+          <label for="mobile">Mobile number *</label>
+          <!-- type=tel: numeric keypad on phones. pattern: first digit 6-9, then 9 more digits = 10 digits -->
+          <input type="tel" id="mobile" name="mobile" required
+                 pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric"
+                 title="10 digits, starting with 6, 7, 8 or 9"
+                 autocomplete="tel-national" placeholder="9876543210">
+        </div>
+
+        <div class="field">
+          <label for="dob">Date of birth *</label>
+          <!-- type=date: native date picker. max = latest date that makes the person 18 today (15 Dec 2026).
+               min = sanity limit for impossible old dates. -->
+          <input type="date" id="dob" name="dob" required
+                 min="1940-01-01" max="2008-12-15">
+          <small>You must be at least 18 years old.</small>
+        </div>
+
+        <div class="field">
+          <label for="city">City *</label>
+          <!-- select: one choice from a fixed list of 8. Empty first option has value="" so required works. -->
+          <select id="city" name="city" required>
+            <option value="">Choose your city</option>
+            <option>Bhopal</option>
+            <option>Indore</option>
+            <option>Jabalpur</option>
+            <option>Gwalior</option>
+            <option>Ujjain</option>
+            <option>Sagar</option>
+            <option>Raipur</option>
+            <option>Nagpur</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <!-- Fieldset 2: availability -->
+      <fieldset>
+        <legend>Availability</legend>
+
+        <!-- Radio group: exactly one of three mutually exclusive options.
+             required on one radio applies to the whole group (same name). -->
+        <fieldset class="group">
+          <legend>Preferred days *</legend>
+          <label class="choice"><input type="radio" name="days" value="saturday" required> Saturday</label>
+          <label class="choice"><input type="radio" name="days" value="sunday"> Sunday</label>
+          <label class="choice"><input type="radio" name="days" value="both"> Both</label>
+        </fieldset>
+
+        <!-- Checkboxes: several answers allowed. All share name="languages".
+             HTML alone cannot force "at least one" for a checkbox group, so none is marked required. -->
+        <fieldset class="group">
+          <legend>Languages known (select all that apply)</legend>
+          <label class="choice"><input type="checkbox" name="languages" value="Hindi"> Hindi</label>
+          <label class="choice"><input type="checkbox" name="languages" value="English"> English</label>
+          <label class="choice"><input type="checkbox" name="languages" value="Marathi"> Marathi</label>
+          <label class="choice"><input type="checkbox" name="languages" value="Bundeli"> Bundeli</label>
+          <label class="choice"><input type="checkbox" name="languages" value="Other"> Other</label>
+        </fieldset>
+
+        <div class="field">
+          <label for="hours">Hours available per month (4 to 40) *</label>
+          <!-- type=number with min/max enforces the 4-40 range -->
+          <input type="number" id="hours" name="hours" required min="4" max="40" step="1" placeholder="12">
+        </div>
+
+        <div class="field">
+          <label for="motivation">Why do you want to volunteer? *</label>
+          <!-- textarea: multi-line text. maxlength stops typing at 300 characters. -->
+          <textarea id="motivation" name="motivation" required rows="5" maxlength="300"
+                    placeholder="Maximum 300 characters"></textarea>
+          <small>Maximum 300 characters.</small>
+        </div>
+      </fieldset>
+
+      <div class="consent">
+        <label class="choice">
+          <!-- required checkbox: the form cannot be submitted unless it is ticked -->
+          <input type="checkbox" id="consent" name="consent" value="yes" required>
+          I agree that the NGO may contact me about volunteering. *
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit">Register as volunteer</button>
+        <button type="reset" class="secondary">Clear form</button>
+      </div>
+    </form>
+
+    <section id="submission-result" class="submission-result" hidden aria-live="polite">
+      <h2>Registration submitted</h2>
+      <p>Your volunteer registration details are shown below.</p>
+      <dl id="submitted-record"></dl>
+    </section>
+  </main>
+
+  <script>
+    const parameters = new URLSearchParams(window.location.search);
+    const result = document.getElementById("submission-result");
+    const record = document.getElementById("submitted-record");
+
+    if (parameters.has("fullname")) {
+      const fields = [
+        ["Full name", parameters.get("fullname")],
+        ["Email", parameters.get("email")],
+        ["Mobile", parameters.get("mobile")],
+        ["Date of birth", parameters.get("dob")],
+        ["City", parameters.get("city")],
+        ["Preferred days", parameters.get("days")],
+        ["Languages", parameters.getAll("languages").join(", ") || "Not selected"],
+        ["Hours per month", parameters.get("hours")],
+        ["Motivation", parameters.get("motivation")],
+        ["Consent", parameters.get("consent") === "yes" ? "Accepted" : "Not accepted"]
+      ];
+
+      for (const [label, value] of fields) {
+        const term = document.createElement("dt");
+        const description = document.createElement("dd");
+        term.textContent = label;
+        description.textContent = value;
+        record.append(term, description);
+      }
+
+      result.hidden = false;
+      result.scrollIntoView({ behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
